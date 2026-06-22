@@ -3,84 +3,60 @@ using UnityEngine;
 public class CarController : MonoBehaviour
 {
     [Header("Wheel Colliders")]
-    // DEPAN
     public WheelCollider frontLeftWheel;
     public WheelCollider frontRightWheel;
-
-    // BELAKANG
     public WheelCollider rearLeftWheel;
     public WheelCollider rearRightWheel;
 
     [Header("Car Settings")]
-    public float normalSpeed = 500f;
-    public float turboSpeed = 1200f;
-    public float steerAngle = 25f;
-    public float brakeForce = 2500f;
-    public float maxSpeed = 45f;
-
-    [Header("NOS Settings")]
-    public float nosForce = 1500f;
-    public KeyCode nosKey = KeyCode.LeftShift;
+    public float motorForce = 700f;
+    public float steerAngle = 30f;
+    public float brakeForce = 3000f;
+    public float maxSpeed = 50f;
 
     private Rigidbody rb;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-
-        // Stabil kendaraan
         rb.centerOfMass = new Vector3(0, -1f, 0);
     }
 
     void FixedUpdate()
     {
-        // INPUT
-        float move = Input.GetAxis("Vertical");
-        float steer = Input.GetAxis("Horizontal");
+        float move;
+        float steer;
+        bool brake;
 
-        // SPEED NORMAL
-        float currentSpeed = normalSpeed;
+#if UNITY_ANDROID || UNITY_IOS
+        // MOBILE
+        move = MobileCarInput.moveInput;
+        steer = MobileCarInput.steerInput;
+        brake = MobileCarInput.brakeInput;
+#else
+        // PC
+        move = Input.GetAxis("Vertical");
+        steer = Input.GetAxis("Horizontal");
+        brake = Input.GetKey(KeyCode.Space);
+#endif
 
-        // =========================
-        // NOS / TURBO
-        // =========================
-        if (Input.GetKey(nosKey))
-        {
-            currentSpeed = turboSpeed;
+        // GAS
+        rearLeftWheel.motorTorque = move * motorForce;
+        rearRightWheel.motorTorque = move * motorForce;
 
-            // DORONGAN NOS
-            rb.AddForce(transform.forward * nosForce);
-        }
-
-        // =========================
-        // GERAK MOBIL
-        // =========================
-        rearLeftWheel.motorTorque = move * currentSpeed;
-        rearRightWheel.motorTorque = move * currentSpeed;
-
-        // =========================
         // BELOK
-        // =========================
         frontLeftWheel.steerAngle = steer * steerAngle;
         frontRightWheel.steerAngle = steer * steerAngle;
 
-        // =========================
         // REM
-        // =========================
-        if (Input.GetKey(KeyCode.Space))
-        {
-            rearLeftWheel.brakeTorque = brakeForce;
-            rearRightWheel.brakeTorque = brakeForce;
-        }
-        else
-        {
-            rearLeftWheel.brakeTorque = 0;
-            rearRightWheel.brakeTorque = 0;
-        }
+        float currentBrake = brake ? brakeForce : 0f;
 
-        // =========================
+        frontLeftWheel.brakeTorque = currentBrake;
+        frontRightWheel.brakeTorque = currentBrake;
+        rearLeftWheel.brakeTorque = currentBrake;
+        rearRightWheel.brakeTorque = currentBrake;
+
         // BATAS KECEPATAN
-        // =========================
         if (rb.linearVelocity.magnitude > maxSpeed)
         {
             rb.linearVelocity =
