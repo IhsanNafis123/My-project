@@ -7,7 +7,11 @@ public class SceneLoad : MonoBehaviour
     {
         SceneManager.LoadScene(sceneName);
     }
-
+    public void KembaliKeLobby()
+    {
+        // Ganti "Lobby" dengan nama scene menu utama Anda
+        SceneManager.LoadScene("Main Menu"); 
+    }
     public void KeluarGame()
     {
         Debug.Log("Aplikasi keluar");

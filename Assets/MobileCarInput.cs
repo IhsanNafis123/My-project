@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,6 +8,9 @@ public class MobileCarInput : MonoBehaviour
     private float horizontalInput, verticalInput;
     private float currentSteerAngle, currentbreakForce;
     private bool isBreaking;
+
+    // --- TAMBAHAN: Variabel untuk mendeteksi tombol UI ---
+    private bool isGas, isRem, isKanan, isKiri;
 
     // Settings
     [SerializeField] private float motorForce, breakForce, maxSteerAngle;
@@ -31,6 +33,7 @@ public class MobileCarInput : MonoBehaviour
 
     private void GetInput()
     {
+        // --- KODE ASLI (TIDAK DIUBAH) ---
         // Steering Input
         horizontalInput = Input.GetAxis("Horizontal");
 
@@ -39,6 +42,13 @@ public class MobileCarInput : MonoBehaviour
 
         // Breaking Input
         isBreaking = Input.GetKey(KeyCode.Space);
+
+        // --- TAMBAHAN: Logika UI Button ---
+        // (Jika tombol UI ditekan, nilainya akan menimpa input dari keyboard)
+        if (isGas) verticalInput = 1f;
+        if (isKanan) horizontalInput = 1f;
+        if (isKiri) horizontalInput = -1f;
+        if (isRem) isBreaking = true;
     }
 
     private void HandleMotor()
@@ -79,5 +89,27 @@ public class MobileCarInput : MonoBehaviour
         wheelCollider.GetWorldPose(out pos, out rot);
         wheelTransform.rotation = rot;
         wheelTransform.position = pos;
+    }
+
+    // --- TAMBAHAN: Fungsi untuk dipanggil oleh Event Trigger UI di Inspector ---
+    
+    public void TekanGas(bool ditekan)
+    {
+        isGas = ditekan;
+    }
+
+    public void TekanRem(bool ditekan)
+    {
+        isRem = ditekan;
+    }
+
+    public void TekanKanan(bool ditekan)
+    {
+        isKanan = ditekan;
+    }
+
+    public void TekanKiri(bool ditekan)
+    {
+        isKiri = ditekan;
     }
 }
